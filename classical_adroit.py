@@ -42,7 +42,6 @@ print(f"features: {path}\nclasses ({K}): {classes}\nsizes: train {X_train.shape}
 n_cpu = int(os.environ.get("SLURM_CPUS_PER_TASK", os.cpu_count() or 1))
 
 # take train sample
-# from precept 1
 rng = np.random.default_rng(args.seed)
 if args.max_train and args.max_train < len(y_train):
     idx = []
@@ -67,7 +66,6 @@ X_valid_s = scaler.transform(X_valid)
 X_test_s  = scaler.transform(X_test)
 
 # from lecture 5
-# from lecture 13
 start = time.time()
 pca = PCA(n_components = 256, random_state=args.seed).fit(X_train_s)
 P_train = pca.transform(X_train_s)
@@ -82,13 +80,9 @@ rows = [{"model": f"Majority baseline ({classes[maj]})", "fit_seconds": 0.0,
          **{f"{s}_{k}": v for s, ys in (("valid", y_valid), ("test", y_test)) for k, v in sc(ys, np.full_like(ys, maj)).items()}}]
 
 # classical models
-# from lecture 4
 logreg = LogisticRegression(C=0.1, max_iter=2000)
-# from precept 9
 svm = LinearSVC(C=0.01, max_iter=5000, random_state=args.seed)
-# from lecture 7
 rf = RF(300, n_jobs=n_cpu, random_state=args.seed, min_samples_leaf=2)
-# from lecture 8
 knn = KNN(n_neighbors = 15, weights="distance", n_jobs=n_cpu)
 models = [
     ("Logistic regression (C=0.1)", logreg, (X_train_s, X_valid_s, X_test_s)),
@@ -100,9 +94,7 @@ models = [
 # train models
 print(rows[0], flush=True)
 for name, model, (F_train, F_valid, F_test) in models:
-    # from lecture 13
     start = time.time()
-    # from lecture 4
     model.fit(F_train, y_train)
     end = time.time()
     sec = end - start
